@@ -1,0 +1,15 @@
+node_modules
+.pnpm-store
+dist
+*.local
+.DS_Store
+*.tsbuildinfo
+
+# Local-only reference images and screenshots
+face-swap/
+preview/
+
+# Local credentials / tooling
+.env
+.env.*
+.tools/
