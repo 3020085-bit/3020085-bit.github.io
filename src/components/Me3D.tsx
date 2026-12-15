@@ -72,7 +72,7 @@ export default function Me3D({ className = '', fallbackSrc }: Me3DProps) {
     }
 
     let disposed = false;
-    let lastFrameTime = performance.now();
+    let frameId = 0;
     const disposables: Array<{ dispose: () => void }> = [];
     const controller = new AbortController();
 
@@ -172,8 +172,7 @@ export default function Me3D({ className = '', fallbackSrc }: Me3DProps) {
     stage.add(markers);
     disposables.push(markerGeometry, markerMaterial);
 
-    // Load the baked point cloud produced from the figurine portrait. The
-    // first `glowCount` points are the silhouette subset used for the glow.
+    // Load the baked point cloud produced from the figurine portrait.
     fetch(POINTS_URL, { signal: controller.signal })
       .then((response) => {
         if (!response.ok) throw new Error(`Unable to load 3D portrait (${response.status})`);
@@ -183,12 +182,8 @@ export default function Me3D({ className = '', fallbackSrc }: Me3DProps) {
         if (disposed) return;
         const view = new DataView(buffer);
         const count = view.getUint32(0, true);
-        // Edge points come first in the baked cloud. The glow layer only draws
-        // that prefix because interior glow is covered by the main points.
-        const glowCount = view.getUint32(4, true);
-        const headerBytes = 12;
-        const colorOffset = headerBytes + count * 3 * Float32Array.BYTES_PER_ELEMENT;
-        const positions = new Float32Array(buffer, headerBytes, count * 3);
+        const colorOffset = 4 + count * 3 * Float32Array.BYTES_PER_ELEMENT;
+        const positions = new Float32Array(buffer, 4, count * 3);
         const colorBytes = new Uint8Array(buffer, colorOffset, count * 3);
         const colors = new Float32Array(count * 3);
         for (let i = 0; i < count * 3; i += 1) {
@@ -199,16 +194,6 @@ export default function Me3D({ className = '', fallbackSrc }: Me3DProps) {
         geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
         geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
         geometry.computeBoundingSphere();
-        const glowGeometry = new THREE.BufferGeometry();
-        glowGeometry.setAttribute(
-          'position',
-          new THREE.BufferAttribute(positions.slice(0, glowCount * 3), 3),
-        );
-        glowGeometry.setAttribute(
-          'color',
-          new THREE.BufferAttribute(colors.slice(0, glowCount * 3), 3),
-        );
-        glowGeometry.computeBoundingSphere();
         const dotTexture = makeDotTexture();
         const mainMaterial = new THREE.PointsMaterial({
           size: 0.0165,
@@ -231,10 +216,10 @@ export default function Me3D({ className = '', fallbackSrc }: Me3DProps) {
           sizeAttenuation: true,
         });
         const points = new THREE.Points(geometry, mainMaterial);
-        const glowPoints = new THREE.Points(glowGeometry, glowMaterial);
+        const glowPoints = new THREE.Points(geometry, glowMaterial);
         glowPoints.renderOrder = -1;
         figure.add(glowPoints, points);
-        disposables.push(geometry, glowGeometry, dotTexture, mainMaterial, glowMaterial);
+        disposables.push(geometry, dotTexture, mainMaterial, glowMaterial);
         if (!disposed) setReady(true);
       })
       .catch((error: unknown) => {
@@ -262,22 +247,11 @@ export default function Me3D({ className = '', fallbackSrc }: Me3DProps) {
     };
     window.addEventListener('pointermove', onPointerMove, { passive: true });
 
-    let elapsed = 0;
-    let animationFrameId = 0;
-    let running = false;
-    let inView = true;
-    let pageVisible = document.visibilityState === 'visible';
-
-    const frame = (now: number) => {
-      if (disposed || !inView || !pageVisible) {
-        running = false;
-        return;
-      }
-
-      const delta = Math.min((now - lastFrameTime) / 1000, 0.05);
-      lastFrameTime = now;
-      elapsed += delta;
-
+    const startTime = performance.now();
+    const animate = () => {
+      if (disposed) return;
+      frameId = window.requestAnimationFrame(animate);
+      const elapsed = (performance.now() - startTime) / 1000;
       pointer.x += (target.x - pointer.x) * 0.04;
       pointer.y += (target.y - pointer.y) * 0.04;
 
@@ -288,50 +262,14 @@ export default function Me3D({ className = '', fallbackSrc }: Me3DProps) {
       markers.rotation.y = elapsed * 0.18;
       stageGlow.material.opacity = 0.52 + Math.sin(elapsed * 1.2) * 0.06;
       renderer.render(scene, camera);
-      animationFrameId = window.requestAnimationFrame(frame);
     };
-
-    const start = () => {
-      if (disposed || running || !inView || !pageVisible) return;
-      running = true;
-      lastFrameTime = performance.now();
-      animationFrameId = window.requestAnimationFrame(frame);
-    };
-
-    const stop = () => {
-      running = false;
-      window.cancelAnimationFrame(animationFrameId);
-    };
-
-    const updateVisibility = () => {
-      if (inView && pageVisible) start();
-      else stop();
-    };
-
-    // Only spin the render loop while the 3D stage is actually on screen and
-    // the tab is visible. Off-screen/hidden work is skipped entirely.
-    const intersectionObserver = new IntersectionObserver(
-      (entries) => {
-        inView = entries.some((entry) => entry.isIntersecting);
-        updateVisibility();
-      },
-      { threshold: 0.01 },
-    );
-    intersectionObserver.observe(container);
-    const onVisibilityChange = () => {
-      pageVisible = document.visibilityState === 'visible';
-      updateVisibility();
-    };
-    document.addEventListener('visibilitychange', onVisibilityChange);
-    start();
+    animate();
 
     return () => {
       disposed = true;
       controller.abort();
-      window.cancelAnimationFrame(animationFrameId);
+      window.cancelAnimationFrame(frameId);
       observer.disconnect();
-      intersectionObserver.disconnect();
-      document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('pointermove', onPointerMove);
       disposables.forEach((item) => item.dispose());
       renderer.dispose();

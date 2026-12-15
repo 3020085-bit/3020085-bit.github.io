@@ -21,9 +21,7 @@ pnpm preview
 ## What it does
 
 - Renders a 64k-point 3D portrait with Three.js at 60fps.
-- Glow is drawn only for silhouette points; interior glow is not rendered.
 - Auto-sways and responds to pointer movement.
-- Pauses the render loop whenever the stage is off-screen or the tab is hidden.
 - Loops through four looks automatically: **3D ME**, **REAL ME**, **MY SHAPE**, and **3D SHAPE**.
 - Changes the background, halo, display phrase, and floating icon with each look.
 - Lets the previous/next controls restart the dwell timer manually.
