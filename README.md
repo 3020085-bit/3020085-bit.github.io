@@ -4,6 +4,10 @@ A full-viewport personal hero built with React, TypeScript, Vite, Tailwind CSS, 
 
 The centerpiece is a live 3D point-cloud figurine built from the portrait. It slowly sways in 3D, follows the pointer, and sits on a glowing collector's stand. Because the source photo has a masked eye area, the figurine wears a custom 3D visor.
 
+## About
+
+Aaron Li is 11 years old and was born in Hong Kong. This is Aaron Li's personal 3D edition.
+
 ## Run locally
 
 ```bash

@@ -30,6 +30,9 @@ export interface GuideReply {
 
 const REPO_URL = 'https://github.com/3020085-bit/3020085-bit.github.io';
 const DISCOVER_URL = 'https://elvis-leather-hills-bobby.trycloudflare.com/';
+const OWNER_NAME = 'Aaron Li';
+const OWNER_AGE = 11;
+const OWNER_BIRTHPLACE = 'Hong Kong';
 
 const COLOR_NAMES: Record<string, string> = {
   '#F4845F': 'warm coral',
@@ -175,6 +178,22 @@ interface Intent {
 
 const INTENTS: Intent[] = [
   {
+    id: 'assistant-personal',
+    patterns: [
+      [/\bhow old are you\b/, 6],
+      [/\bwhat(?:'s| is) your age\b/, 6],
+      [/\bwhere are you from\b/, 6],
+      [/\bwhere were you born\b/, 6],
+      [/\bwhen were you born\b/, 4],
+      [/\bhow old is (toon|the guide|the ai)\b/, 6],
+      [/\bwhere (is|was) (toon|the guide|the ai) (from|born)\b/, 6],
+    ],
+    reply: () => ({
+      text: `I'm TOON, the site's AI guide — not a person, so I don't have an age or birthplace. The site belongs to ${OWNER_NAME}, who is ${OWNER_AGE} years old and was born in ${OWNER_BIRTHPLACE}.`,
+      chips: ['Who is Aaron Li?', 'What is this site?', 'What can you do?'],
+    }),
+  },
+  {
     id: 'identity',
     patterns: [
       [/\bwho are you\b/, 4],
@@ -184,9 +203,11 @@ const INTENTS: Intent[] = [
       [/\bare you (a |an |really )?(ai|bot|robot|human|assistant|real)\b/, 5],
       [/\b(human|real ai|chatgpt|gpt|llm)\b/, 2],
       [/\bhow do you work\b/, 3],
+      [/\bwho is (toon|the guide)\b/, 5],
+      [/\bwhat is (toon|the guide)\b/, 4],
     ],
     reply: () => ({
-      text: "I'm TOON — the site's on-device AI guide. I know what's on this page, and I answer by matching your question to that knowledge. I can also run the look controls for you. No accounts, no external AI service, no API calls.",
+      text: "I'm TOON — the on-device AI guide for Aaron Li's Personal 3D Edition. I know what's on this page, and I answer by matching your question to that knowledge. I can also run the look controls for you. No accounts, no external AI service, no API calls.",
       chips: ['What can you do?', 'What is this site?', 'Show me the green look'],
     }),
   },
@@ -198,11 +219,21 @@ const INTENTS: Intent[] = [
       [/\bwhose (site|page|website)\b/, 4],
       [/\b(owner|creator|author|developer)\b/, 3],
       [/\bwho is (3020085-bit|the owner|the creator)\b/, 4],
+      [/\bwho is aaron(?: li)?\b/, 6],
+      [/\baaron(?: li)?\b/, 4],
+      [/\bhow old (is|was) (aaron|the owner|the creator|he)\b/, 4],
+      [/\bwhat(?:'s| is) (aaron'?s?|the owner'?s?|the creator'?s?|his) age\b/, 4],
+      [/\bwhere (was|were) (aaron|the owner|the creator|he) born\b/, 4],
+      [/\bwhere (is|was) (aaron|the owner|the creator|he) from\b/, 4],
+      [/\bborn in hong kong\b/, 3],
+      [/\b11[- ]year[- ]old\b/, 3],
+      [/\b(his|the owner'?s?|the creator'?s?) name\b/, 3],
+      [/\bbasic (info|information|details)\b/, 4],
     ],
     reply: () => ({
-      text: "This is a personal edition, so the page doesn't publish a name or bio. The public GitHub account behind it is 3020085-bit — the repo is linked below if you want to see how it was built.",
+      text: `The site belongs to ${OWNER_NAME}, who is ${OWNER_AGE} years old and was born in ${OWNER_BIRTHPLACE}. The public GitHub account behind it is 3020085-bit — the repo is linked below.`,
       links: [{ label: 'View the GitHub repo', href: REPO_URL }],
-      chips: ['Is this a shop?', "What's the tech stack?", 'What does Discover It do?'],
+      chips: ['What is this site?', "What's the tech stack?", 'How does the 3D me work?'],
     }),
   },
   {
@@ -441,8 +472,8 @@ const INTENTS: Intent[] = [
       [/\bwhat (are|is) my options\b/, 4],
     ],
     reply: () => ({
-      text: "I can explain the 3D figurine, the four looks, the controls, Discover It, the tech stack, or the “1 of 1” badge. I can also change looks for you — try “show me the blue look”, “next look”, or “previous”.",
-      chips: ['Take the tour', 'Show me the blue look', 'What is this site?', "What's the tech stack?"],
+      text: "I can explain the 3D figurine, the four looks, the controls, Discover It, the tech stack, or tell you about Aaron Li. I can also change looks for you — try “show me the blue look”, “next look”, or “previous”.",
+      chips: ['Who is Aaron Li?', 'Take the tour', 'Show me the blue look', "What's the tech stack?"],
     }),
   },
   {
@@ -458,7 +489,7 @@ const INTENTS: Intent[] = [
       [/\bhow does (this|the) (site|page|website) work\b/, 3],
     ],
     reply: () => ({
-      text: "You're on TOONHUB's Personal 3D Edition — a one-page site built around a live 3D point-cloud figurine. It is a one-of-one piece with four rotating looks and a gateway to the owner's next project.",
+      text: "You're on TOONHUB's Personal 3D Edition — Aaron Li's one-page 3D site. It's a one-of-one piece built around a live 3D point-cloud figurine, with four rotating looks and a gateway to another project.",
       chips: ['Take the tour', 'How does the 3D me work?', 'What are the four looks?'],
     }),
   },
@@ -488,8 +519,8 @@ const INTENTS: Intent[] = [
       [/\bhow are you\b/, 3],
     ],
     reply: () => ({
-      text: "Hey! Welcome to the Personal 3D Edition. Want the quick tour, or shall I switch the look?",
-      chips: ['Take the tour', 'Next look', 'What is this site?'],
+      text: "Hey! Welcome to Aaron Li's Personal 3D Edition. Want the quick tour, or shall I switch the look?",
+      chips: ['Who is Aaron Li?', 'Take the tour', 'Next look'],
     }),
   },
 ];
@@ -504,8 +535,8 @@ function scoreIntent(input: string, intent: Intent) {
 
 export function getGreeting(): GuideReply {
   return {
-    text: "Hey — I'm TOON, your AI guide to this personal 3D edition.\n\nI can explain what's on screen, change the look for you, or point you to the good bits. Where do you want to start?",
-    chips: ['Take the tour', 'Next look', 'How do I spin the 3D me?', 'What does Discover It do?'],
+    text: "Hey — I'm TOON, your AI guide to Aaron Li's personal 3D edition.\n\nI can explain what's on screen, change the look for you, or point you to the good bits. Where do you want to start?",
+    chips: ['Who is Aaron Li?', 'Take the tour', 'Next look', 'How do I spin the 3D me?', 'What does Discover It do?'],
   };
 }
 
@@ -514,7 +545,7 @@ export function getGuideReply(rawInput: string, ctx: GuideContext): GuideReply {
   if (!input) {
     return {
       text: 'Ask me anything about this page, or tap one of the ideas below.',
-      chips: ['Take the tour', 'What are the four looks?', 'What can you do?'],
+      chips: ['Who is Aaron Li?', 'Take the tour', 'What are the four looks?'],
     };
   }
 

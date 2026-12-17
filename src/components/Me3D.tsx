@@ -338,7 +338,7 @@ export default function Me3D({ className = '', fallbackSrc }: Me3DProps) {
       {failed ? (
         <img
           src={fallbackSrc}
-          alt="3D-styled TOONHUB figurine of you"
+          alt="3D-styled TOONHUB figurine of Aaron Li"
           className="absolute inset-0 h-full w-full object-contain"
           draggable={false}
         />
@@ -358,7 +358,7 @@ export default function Me3D({ className = '', fallbackSrc }: Me3DProps) {
         </>
       )}
       <span className="sr-only">
-        A live, slowly rotating 3D point-cloud figurine of you. Move your pointer to turn it.
+        A live, slowly rotating 3D point-cloud figurine of Aaron Li. Move your pointer to turn it.
       </span>
     </div>
   );

@@ -283,3 +283,25 @@
     display: inline-flex;
   }
 }
+
+/* Keep the creator name clear of the display word on short screens. */
+.creator-name {
+  font-size: 22px;
+}
+
+@media (min-width: 640px) {
+  .creator-name {
+    font-size: 26px;
+  }
+}
+
+@media (max-height: 540px) {
+  .creator-name {
+    margin-top: 8px;
+    font-size: 18px;
+  }
+
+  .creator-meta {
+    display: none;
+  }
+}

@@ -115,7 +115,7 @@ export default function ToonhubHero() {
       }}
     >
       <div className="relative w-full" style={{ height: '100vh', overflow: 'hidden' }}>
-        <h1 className="sr-only">TOONHUB — 3D ME. A live point-cloud figurine of you.</h1>
+        <h1 className="sr-only">TOONHUB — 3D ME. Aaron Li's live point-cloud figurine.</h1>
 
         {/* Halo behind the portrait */}
         <div
@@ -216,13 +216,25 @@ export default function ToonhubHero() {
           }}
         />
 
-        {/* Brand */}
+        {/* Brand and creator */}
         <div className="absolute left-4 top-6 z-[60] sm:left-8">
           <p
             className="text-xs font-semibold uppercase text-white"
             style={{ opacity: 0.9, letterSpacing: '0.18em' }}
           >
             TOONHUB
+          </p>
+          <p
+            className="creator-name mt-2.5 text-[22px] uppercase leading-none text-white sm:mt-3 sm:text-[26px]"
+            style={{ fontFamily: "'Anton', sans-serif", fontWeight: 400, letterSpacing: '0.02em' }}
+          >
+            Aaron Li
+          </p>
+          <p
+            className="creator-meta mt-2 text-[9px] font-semibold uppercase leading-[1.35] text-white/80 sm:text-[10px]"
+            style={{ letterSpacing: '0.16em' }}
+          >
+            11 years old · Born in Hong Kong
           </p>
         </div>
 
