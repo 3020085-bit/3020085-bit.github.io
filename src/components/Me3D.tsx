@@ -190,36 +190,89 @@ export default function Me3D({ className = '', fallbackSrc }: Me3DProps) {
           colors[i] = srgbToLinear(colorBytes[i] / 255);
         }
 
+        // Newer binaries append a small footer: magic + count of leading
+        // silhouette points. Those leading points can drive a tight rim glow
+        // instead of glowing the whole body. Old binaries still load.
+        const legacyBytes = colorOffset + count * 3;
+        let edgeCount = 0;
+        if (buffer.byteLength >= legacyBytes + 8) {
+          const footer = new DataView(buffer, legacyBytes, 8);
+          if (footer.getUint32(0, true) === 0x32474e54) {
+            const candidate = footer.getUint32(4, true);
+            if (candidate > 0 && candidate <= count) edgeCount = candidate;
+          }
+        }
+
+        const positionAttribute = new THREE.BufferAttribute(positions, 3);
+        const colorAttribute = new THREE.BufferAttribute(colors, 3);
         const geometry = new THREE.BufferGeometry();
-        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        geometry.setAttribute('position', positionAttribute);
+        geometry.setAttribute('color', colorAttribute);
         geometry.computeBoundingSphere();
         const dotTexture = makeDotTexture();
         const mainMaterial = new THREE.PointsMaterial({
-          size: 0.0165,
+          size: 0.024,
           map: dotTexture,
           vertexColors: true,
           transparent: false,
           opacity: 1,
-          alphaTest: 0.14,
+          alphaTest: 0.08,
           depthWrite: true,
           sizeAttenuation: true,
         });
-        const glowMaterial = new THREE.PointsMaterial({
-          size: 0.04,
-          map: dotTexture,
-          vertexColors: true,
-          transparent: true,
-          opacity: 0.045,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false,
-          sizeAttenuation: true,
-        });
         const points = new THREE.Points(geometry, mainMaterial);
-        const glowPoints = new THREE.Points(geometry, glowMaterial);
-        glowPoints.renderOrder = -1;
-        figure.add(glowPoints, points);
-        disposables.push(geometry, dotTexture, mainMaterial, glowMaterial);
+
+        if (edgeCount > 0) {
+          const edgeGeometry = new THREE.BufferGeometry();
+          edgeGeometry.setAttribute('position', positionAttribute);
+          edgeGeometry.setAttribute('color', colorAttribute);
+          edgeGeometry.setDrawRange(0, edgeCount);
+          const glowMaterial = new THREE.PointsMaterial({
+            size: 0.034,
+            map: dotTexture,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.16,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            sizeAttenuation: true,
+          });
+          const rimMaterial = new THREE.PointsMaterial({
+            size: 0.014,
+            map: dotTexture,
+            color: 0xfff1e0,
+            transparent: true,
+            opacity: 0.18,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            sizeAttenuation: true,
+          });
+          const glowPoints = new THREE.Points(edgeGeometry, glowMaterial);
+          const rimPoints = new THREE.Points(edgeGeometry, rimMaterial);
+          glowPoints.renderOrder = -2;
+          rimPoints.renderOrder = -1;
+          figure.add(glowPoints, rimPoints, points);
+          disposables.push(edgeGeometry, mainMaterial, glowMaterial, rimMaterial);
+        } else {
+          // Keep the original texture scale if a cached, ungated binary is used.
+          mainMaterial.size = 0.0165;
+          const glowMaterial = new THREE.PointsMaterial({
+            size: 0.04,
+            map: dotTexture,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.045,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            sizeAttenuation: true,
+          });
+          const glowPoints = new THREE.Points(geometry, glowMaterial);
+          glowPoints.renderOrder = -1;
+          figure.add(glowPoints, points);
+          disposables.push(mainMaterial, glowMaterial);
+        }
+
+        disposables.push(geometry, dotTexture);
         if (!disposed) setReady(true);
       })
       .catch((error: unknown) => {

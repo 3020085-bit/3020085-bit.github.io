@@ -20,7 +20,7 @@ pnpm preview
 
 ## What it does
 
-- Renders a 64k-point 3D portrait with Three.js at 60fps.
+- Renders a 120k-point 3D portrait with Three.js, a tight edge glow, and a warm rim light.
 - Auto-sways and responds to pointer movement.
 - Loops through four looks automatically: **3D ME**, **REAL ME**, **MY SHAPE**, and **3D SHAPE**.
 - Changes the background, halo, display phrase, and floating icon with each look.
@@ -40,7 +40,7 @@ The guide's Discover It answer and link use the same Cloudflare tunnel URL as th
 
 ## Assets
 
-- `public/portrait/me-3d-points.bin` — baked point positions and vertex colours.
+- `public/portrait/me-3d-points.bin` — 120k baked point positions and vertex colours, with contour points first for the edge glow and rim light.
 - `public/portrait/me-3d-fallback.webp` — non-WebGL fallback.
 - `src/components/Me3D.tsx` — Three.js scene and animation loop.
 - `src/components/GuideWidget.tsx` — chat panel and look-control wiring.

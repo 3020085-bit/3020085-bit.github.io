@@ -411,7 +411,7 @@ const INTENTS: Intent[] = [
       [/\b(three\.?js|webgl)\b/, 2],
     ],
     reply: () => ({
-      text: 'The centrepiece is a live 3D point-cloud figurine: 64,451 points suspended in 3D above a glowing ring. It gently sways, and moving your pointer or dragging a finger tilts it toward you.\n\nIt is rendered in real time with Three.js.',
+      text: 'The centrepiece is a live 3D point-cloud figurine: 120,000 points suspended in 3D above a glowing ring. It gently sways, and moving your pointer or dragging a finger tilts it toward you.\n\nIt is rendered in real time with Three.js.',
       chips: ['How do I spin it?', 'Why the visor?', "What's it built with?"],
     }),
   },
