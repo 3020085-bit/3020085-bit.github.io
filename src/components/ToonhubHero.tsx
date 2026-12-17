@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Box, Heart, Sparkles, Star } from 'lucide-react';
 import Me3D from './Me3D';
+import GuideWidget from './GuideWidget';
 
 const THEMES = [
   {
@@ -33,6 +34,8 @@ const THEMES = [
   },
 ] as const;
 
+const GUIDE_LOOKS = THEMES.map(({ word, bg }) => ({ word, bg }));
+
 type Direction = 'next' | 'prev';
 
 const FALLBACK_SRC = '/portrait/me-3d-fallback.webp';
@@ -48,16 +51,12 @@ export default function ToonhubHero() {
   const theme = THEMES[activeIndex];
   const ActiveIcon = theme.Icon;
 
-  const navigate = useCallback(
-    (direction: Direction) => {
+  const startTransition = useCallback(
+    (update: (previous: number) => number) => {
       if (isAnimating) return;
 
       setIsAnimating(true);
-      setActiveIndex((previous) =>
-        direction === 'next'
-          ? (previous + 1) % THEMES.length
-          : (previous + 3) % THEMES.length,
-      );
+      setActiveIndex(update);
 
       animationTimer.current = window.setTimeout(() => {
         setIsAnimating(false);
@@ -65,6 +64,24 @@ export default function ToonhubHero() {
       }, 650);
     },
     [isAnimating],
+  );
+
+  const navigate = useCallback(
+    (direction: Direction) => {
+      startTransition((previous) =>
+        direction === 'next'
+          ? (previous + 1) % THEMES.length
+          : (previous + 3) % THEMES.length,
+      );
+    },
+    [startTransition],
+  );
+
+  const selectLook = useCallback(
+    (index: number) => {
+      startTransition(() => (index + THEMES.length) % THEMES.length);
+    },
+    [startTransition],
   );
 
   // Loop the four looks automatically. The timer resets whenever the active
@@ -210,7 +227,7 @@ export default function ToonhubHero() {
         </div>
 
         {/* Personal edition stamp */}
-        <div className="absolute right-4 top-6 z-[60] flex items-center gap-3 sm:right-8">
+        <div id="guide-edition" className="absolute right-4 top-6 z-[60] flex items-center gap-3 sm:right-8">
           <span
             className="hidden text-[10px] font-semibold uppercase text-white/80 sm:inline"
             style={{ letterSpacing: '0.18em' }}
@@ -241,7 +258,7 @@ export default function ToonhubHero() {
             The artwork is stunning, shipped fully prepared. The finish is a vision, the 3D
             craft is flawless. Many thanks! Wishing you the win. Order now.
           </p>
-          <div className="flex items-center gap-3 sm:gap-4">
+          <div id="guide-controls" className="flex items-center gap-3 sm:gap-4">
             <button
               type="button"
               onClick={() => navigate('prev')}
@@ -263,6 +280,7 @@ export default function ToonhubHero() {
 
         {/* Discover link */}
         <a
+          id="guide-discover"
           href="https://elvis-leather-hills-bobby.trycloudflare.com/"
           className="group absolute bottom-6 right-4 z-[60] flex items-center gap-1.5 text-white no-underline opacity-95 transition-opacity duration-200 hover:opacity-100 sm:bottom-20 sm:right-10 sm:gap-3"
           style={{
@@ -281,6 +299,15 @@ export default function ToonhubHero() {
             aria-hidden="true"
           />
         </a>
+
+        <GuideWidget
+          activeIndex={activeIndex}
+          busy={isAnimating}
+          looks={GUIDE_LOOKS}
+          onNextLook={() => navigate('next')}
+          onPreviousLook={() => navigate('prev')}
+          onSelectLook={selectLook}
+        />
       </div>
     </div>
   );
