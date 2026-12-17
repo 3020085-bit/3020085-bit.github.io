@@ -33,6 +33,7 @@ const DISCOVER_URL = 'https://elvis-leather-hills-bobby.trycloudflare.com/';
 const OWNER_NAME = 'Aaron Li';
 const OWNER_AGE = 11;
 const OWNER_BIRTHPLACE = 'Hong Kong';
+const OWNER_INTERESTS = 'chess and Brawl Stars';
 
 const COLOR_NAMES: Record<string, string> = {
   '#F4845F': 'warm coral',
@@ -187,9 +188,14 @@ const INTENTS: Intent[] = [
       [/\bwhen were you born\b/, 4],
       [/\bhow old is (toon|the guide|the ai)\b/, 6],
       [/\bwhere (is|was) (toon|the guide|the ai) (from|born)\b/, 6],
+      [/\bwhat are your (hobbies|interests)\b/, 6],
+      [/\bwhat do you (like|enjoy|play)\b/, 6],
+      [/\bwhat (games|sports) do you play\b/, 6],
+      [/\bwhat(?:'s| is) your favorite (game|activity|hobby)\b/, 6],
+      [/\bdo you (like|play) (chess|brawl stars|brawlstars|games?)\b/, 6],
     ],
     reply: () => ({
-      text: `I'm TOON, the site's AI guide — not a person, so I don't have an age or birthplace. The site belongs to ${OWNER_NAME}, who is ${OWNER_AGE} years old and was born in ${OWNER_BIRTHPLACE}.`,
+      text: `I'm TOON, the site's AI guide — not a person, so I don't have an age, birthplace, or hobbies. The site belongs to ${OWNER_NAME}, who is ${OWNER_AGE} years old, was born in ${OWNER_BIRTHPLACE}, and likes ${OWNER_INTERESTS}.`,
       chips: ['Who is Aaron Li?', 'What is this site?', 'What can you do?'],
     }),
   },
@@ -229,9 +235,14 @@ const INTENTS: Intent[] = [
       [/\b11[- ]year[- ]old\b/, 3],
       [/\b(his|the owner'?s?|the creator'?s?) name\b/, 3],
       [/\bbasic (info|information|details)\b/, 4],
+      [/\b(chess|brawl stars|brawlstars)\b/, 4],
+      [/\b(hobbies|hobby|interests|favorite (game|activity|hobby))\b/, 2],
+      [/\b(aaron'?s?|the owner'?s?|his) (hobbies|hobby|interests|favorite (game|activity|hobby))\b/, 4],
+      [/\bwhat does (aaron|the owner|he) (like|play|enjoy)\b/, 4],
+      [/\bdoes (aaron|the owner|he) (like|play|enjoy)\b/, 4],
     ],
     reply: () => ({
-      text: `The site belongs to ${OWNER_NAME}, who is ${OWNER_AGE} years old and was born in ${OWNER_BIRTHPLACE}. The public GitHub account behind it is 3020085-bit — the repo is linked below.`,
+      text: `The site belongs to ${OWNER_NAME}, who is ${OWNER_AGE} years old, was born in ${OWNER_BIRTHPLACE}, and likes ${OWNER_INTERESTS}. The public GitHub account behind it is 3020085-bit — the repo is linked below.`,
       links: [{ label: 'View the GitHub repo', href: REPO_URL }],
       chips: ['What is this site?', "What's the tech stack?", 'How does the 3D me work?'],
     }),

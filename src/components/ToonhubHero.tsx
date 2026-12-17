@@ -236,6 +236,12 @@ export default function ToonhubHero() {
           >
             11 years old · Born in Hong Kong
           </p>
+          <p
+            className="creator-interests mt-1.5 text-[9px] font-semibold uppercase leading-[1.35] text-white/70 sm:text-[10px]"
+            style={{ letterSpacing: '0.16em' }}
+          >
+            <span className="text-white/45">Likes</span> Chess &amp; Brawl Stars
+          </p>
         </div>
 
         {/* Personal edition stamp */}

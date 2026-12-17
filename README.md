@@ -6,7 +6,7 @@ The centerpiece is a live 3D point-cloud figurine built from the portrait. It sl
 
 ## About
 
-Aaron Li is 11 years old and was born in Hong Kong. This is Aaron Li's personal 3D edition.
+Aaron Li is 11 years old, was born in Hong Kong, and likes chess and Brawl Stars. This is Aaron Li's personal 3D edition.
 
 ## Run locally
 
