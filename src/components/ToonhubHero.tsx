@@ -263,7 +263,7 @@ export default function ToonhubHero() {
 
         {/* Discover link */}
         <a
-          href="http://127.0.0.1:3000/"
+          href="https://elvis-leather-hills-bobby.trycloudflare.com/"
           className="group absolute bottom-6 right-4 z-[60] flex items-center gap-1.5 text-white no-underline opacity-95 transition-opacity duration-200 hover:opacity-100 sm:bottom-20 sm:right-10 sm:gap-3"
           style={{
             fontFamily: "'Anton', sans-serif",
