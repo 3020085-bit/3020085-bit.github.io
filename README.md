@@ -18,6 +18,7 @@ Aaron Li is 11 years old, was born in Hong Kong, and likes chess and Brawl Stars
 - Tracks how many puzzles you have solved during the current visit.
 - Flips the board automatically when the puzzle is Black to move.
 - Includes **TOON**, an on-device AI guide that explains the page, the puzzles, and the tech stack.
+- Links to Aaron's newest zombie game through a **ZOMBES FURY** text link in the top-right header.
 - Adapts to phones, tablets, and wide desktops.
 
 ## Puzzle source
@@ -26,9 +27,13 @@ Puzzles come from the public [Lichess puzzle API](https://lichess.org/api#tag/Pu
 
 Lichess's difficulty levels are relative to its rating scale for anonymous users. The interface labels the five levels as Beginner, Easy, Medium, Hard, and Expert, while showing each puzzle's own rating.
 
+## Newest game link
+
+The **ZOMBES FURY** text link in the top-right header opens Aaron's newest zombie game. The URL currently uses a temporary Cloudflare tunnel. If the tunnel is restarted, update `ZOMBIE_GAME_URL` in `src/siteInfo.ts`.
+
 ## AI guide (TOON)
 
-TOON opens from the **Ask Toon** button in the top-right header, and its chat panel sits in the bottom-right corner. It answers questions about how to play, the difficulty levels, hints, where puzzles come from, and Aaron Li's profile. The guide is local by design: it matches questions against the site knowledge in `src/guide/guideEngine.ts`, so it needs no account, API key, or external AI service. `src/components/GuideWidget.tsx` contains the chat UI.
+TOON opens from the **Ask Toon** button in the top-right header, and its chat panel sits in the bottom-right corner. It answers questions about how to play, the difficulty levels, hints, where puzzles come from, the newest game link, and Aaron Li's profile. The guide is local by design: it matches questions against the site knowledge in `src/guide/guideEngine.ts`, so it needs no account, API key, or external AI service. `src/components/GuideWidget.tsx` contains the chat UI.
 
 ## Tech stack
 
@@ -60,6 +65,7 @@ pnpm preview
 - `src/chess/puzzle.ts` — Lichess puzzle API client and puzzle types.
 - `src/components/GuideWidget.tsx` — TOON chat panel.
 - `src/guide/guideEngine.ts` — site knowledge and intent matching.
+- `src/siteInfo.ts` — the newest zombie game link and label.
 - `public/favicon.svg` — chess pawn favicon.
 
 ## Credits

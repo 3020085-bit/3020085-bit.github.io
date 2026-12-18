@@ -1,3 +1,5 @@
+import { ZOMBIE_GAME_LABEL, ZOMBIE_GAME_URL } from '../siteInfo';
+
 export interface GuideLink {
   label: string;
   href: string;
@@ -185,6 +187,22 @@ const INTENTS: Intent[] = [
     }),
   },
   {
+    id: 'zombie-game',
+    patterns: [
+      [/\b(zombes|zombies|zombie)(?:'s)?\s+fury\b/, 6],
+      [/\b(newest|latest) (zombie )?(game|project)\b/, 5],
+      [/\b(other|another) (zombie )?(game|project)\b/, 4],
+      [/\bzombie (game|survival|shooter|uprising)\b/, 5],
+      [/\b(co-?op|multiplayer) (zombie )?(game|shooter)\b/, 4],
+      [/\bplay (the )?zombie\b/, 4],
+    ],
+    reply: () => ({
+      text: `The ${ZOMBIE_GAME_LABEL.toUpperCase()} link in the top-right header opens Zombie Uprising, Aaron's newest zombie game — a co-op wave-survival shooter. Tap it to play.`,
+      links: [{ label: `Play ${ZOMBIE_GAME_LABEL}`, href: ZOMBIE_GAME_URL }],
+      chips: ['What is this site?', 'How do I play?', 'Who is Aaron Li?'],
+    }),
+  },
+  {
     id: 'endless',
     patterns: [
       [/\bhow many puzzles\b/, 5],
@@ -330,7 +348,7 @@ const INTENTS: Intent[] = [
       [/\bwhat (are|is) my options\b/, 5],
     ],
     reply: () => ({
-      text: "I can explain how the puzzles work, the five difficulty levels, hints, where the puzzles come from, or tell you about Aaron Li. I can also explain the tech behind the page.",
+      text: `I can explain how the puzzles work, the five difficulty levels, hints, where the puzzles come from, the ${ZOMBIE_GAME_LABEL.toUpperCase()} link, or tell you about Aaron Li. I can also explain the tech behind the page.`,
       chips: ['How do I play?', 'What are the difficulty levels?', 'Who is Aaron Li?'],
     }),
   },
@@ -346,7 +364,7 @@ const INTENTS: Intent[] = [
       [/\bintroduce (this|the site)\b/, 3],
     ],
     reply: () => ({
-      text: "This is TOONHUB, Aaron Li's chess puzzle page: endless Lichess puzzles, five difficulty levels, and an interactive board. Pick a level and try to find the winning line.",
+      text: `This is TOONHUB, Aaron Li's chess puzzle page: endless Lichess puzzles, five difficulty levels, and an interactive board. The ${ZOMBIE_GAME_LABEL.toUpperCase()} link in the header opens his newest zombie game. Pick a level and try to find the winning line.`,
       chips: ['How do I play?', 'What are the difficulty levels?', 'Who is Aaron Li?'],
     }),
   },
@@ -392,8 +410,8 @@ function scoreIntent(input: string, intent: Intent) {
 
 export function getGreeting(): GuideReply {
   return {
-    text: "Hey — I'm TOON, your AI guide to Aaron Li's chess puzzle page.\n\nI can explain how to play, the difficulty levels, hints, or tell you about Aaron. Where do you want to start?",
-    chips: ['How do I play?', 'What are the difficulty levels?', 'Where do the puzzles come from?', 'Who is Aaron Li?'],
+    text: `Hey — I'm TOON, your AI guide to Aaron Li's chess puzzle page.\n\nI can explain how to play, the difficulty levels, hints, or tell you about Aaron and his newest zombie game. Where do you want to start?`,
+    chips: ['How do I play?', 'What are the difficulty levels?', 'Where do the puzzles come from?', 'Who is Aaron Li?', `What is ${ZOMBIE_GAME_LABEL}?`],
   };
 }
 
@@ -421,7 +439,7 @@ export function getGuideReply(rawInput: string): GuideReply {
   }
 
   return {
-    text: "I only know what's on this page, so I can't help with that one. I can explain how the puzzles work, the difficulty levels, hints, or tell you about Aaron Li.",
+    text: `I only know what's on this page, so I can't help with that one. I can explain how the puzzles work, the difficulty levels, hints, the ${ZOMBIE_GAME_LABEL.toUpperCase()} link, or tell you about Aaron Li.`,
     chips: ['How do I play?', 'What are the difficulty levels?', 'Who is Aaron Li?'],
   };
 }

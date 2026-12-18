@@ -8,6 +8,7 @@ import type {
   PieceHandlerArgs,
 } from 'react-chessboard';
 import GuideWidget from './GuideWidget';
+import { ZOMBIE_GAME_LABEL, ZOMBIE_GAME_URL } from '../siteInfo';
 import {
   DEFAULT_DIFFICULTY,
   DIFFICULTIES,
@@ -399,9 +400,21 @@ export default function ChessPage() {
             <span className="text-white/45">Likes</span> Chess &amp; Brawl Stars
           </p>
         </div>
-        <button
-          ref={guideTriggerRef}
-          type="button"
+        <div className="ml-auto flex flex-col items-end gap-2 sm:flex-row sm:items-center sm:gap-4">
+          <a
+            href={ZOMBIE_GAME_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="group inline-flex shrink-0 items-center gap-1.5 text-[17px] uppercase leading-none text-white underline decoration-white/35 underline-offset-[6px] transition-colors duration-150 hover:text-[#F6EBDD] hover:decoration-[#F6EBDD] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none sm:text-[19px]"
+            style={{ fontFamily: "'Anton', sans-serif", letterSpacing: '0.04em' }}
+          >
+            {ZOMBIE_GAME_LABEL}
+            <ArrowUpRight size={15} strokeWidth={2.2} aria-hidden="true" />
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+          <button
+            ref={guideTriggerRef}
+            type="button"
           onClick={() => setIsGuideOpen((open) => !open)}
           aria-label={
             isGuideOpen
@@ -410,7 +423,7 @@ export default function ChessPage() {
           }
           aria-expanded={isGuideOpen}
           aria-haspopup="dialog"
-          className="ml-auto flex h-11 shrink-0 cursor-pointer items-center gap-2.5 rounded-full border border-white/30 bg-[#111512]/90 py-1.5 pl-1.5 pr-4 text-white shadow-[0_14px_40px_rgba(0,0,0,0.22)] backdrop-blur-md transition-[transform,background-color] duration-200 ease-out hover:scale-[1.04] hover:bg-[#111512] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transform-none motion-reduce:transition-none"
+          className="flex h-11 shrink-0 cursor-pointer items-center gap-2.5 rounded-full border border-white/30 bg-[#111512]/90 py-1.5 pl-1.5 pr-4 text-white shadow-[0_14px_40px_rgba(0,0,0,0.22)] backdrop-blur-md transition-[transform,background-color] duration-200 ease-out hover:scale-[1.04] hover:bg-[#111512] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transform-none motion-reduce:transition-none"
         >
           <span className="grid h-8 w-8 place-items-center rounded-full bg-[#F6EBDD] text-[#142118]">
             <Sparkles size={15} strokeWidth={2.2} aria-hidden="true" />
@@ -436,7 +449,8 @@ export default function ChessPage() {
           >
             AI
           </span>
-        </button>
+          </button>
+        </div>
       </header>
 
       <main className="relative z-10 mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-x-14 gap-y-8 px-4 pb-6 pt-8 sm:px-8 sm:pt-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:grid-rows-[auto_1fr] lg:pt-7">
