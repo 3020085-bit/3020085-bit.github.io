@@ -6,24 +6,7 @@ import {
   type FormEvent,
 } from 'react';
 import { ArrowUp, ArrowUpRight, Sparkles, X } from 'lucide-react';
-import {
-  getGreeting,
-  getGuideReply,
-  type GuideAction,
-  type GuideContext,
-  type GuideHighlight,
-  type GuideLink,
-  type GuideLook,
-} from '../guide/guideEngine';
-
-interface GuideWidgetProps {
-  activeIndex: number;
-  busy: boolean;
-  looks: readonly GuideLook[];
-  onNextLook: () => void;
-  onPreviousLook: () => void;
-  onSelectLook: (index: number) => void;
-}
+import { getGreeting, getGuideReply, type GuideLink } from '../guide/guideEngine';
 
 interface GuideMessage {
   id: number;
@@ -33,24 +16,15 @@ interface GuideMessage {
   links?: GuideLink[];
 }
 
-const HIGHLIGHT_TARGETS: Record<GuideHighlight, string> = {
-  controls: 'guide-controls',
-  discover: 'guide-discover',
-  edition: 'guide-edition',
-};
-
-const HIGHLIGHT_MS = 2200;
+const ACCENT = '#F6EBDD';
 const THINKING_MS = 430;
 
-export default function GuideWidget({
-  activeIndex,
-  busy,
-  looks,
-  onNextLook,
-  onPreviousLook,
-  onSelectLook,
-}: GuideWidgetProps) {
-  const [isOpen, setIsOpen] = useState(false);
+interface GuideWidgetProps {
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export default function GuideWidget({ isOpen, onOpenChange }: GuideWidgetProps) {
   const [input, setInput] = useState('');
   const [isThinking, setIsThinking] = useState(false);
   const [messages, setMessages] = useState<GuideMessage[]>(() => {
@@ -72,16 +46,8 @@ export default function GuideWidget({
   const panelRef = useRef<HTMLElement | null>(null);
   const messagesRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const launcherRef = useRef<HTMLButtonElement | null>(null);
   const thinkingTimer = useRef<number | null>(null);
-  const highlightTimers = useRef<Partial<Record<GuideHighlight, number>>>({});
-  const contextRef = useRef<GuideContext>({ activeIndex, busy, looks });
-  const actionsRef = useRef({ onNextLook, onPreviousLook, onSelectLook });
-
-  contextRef.current = { activeIndex, busy, looks };
-  actionsRef.current = { onNextLook, onPreviousLook, onSelectLook };
-
-  const accent = looks[activeIndex]?.bg ?? '#F4845F';
+  const accent = ACCENT;
 
   let lastAssistantIndex = -1;
   for (let index = messages.length - 1; index >= 0; index -= 1) {
@@ -91,33 +57,26 @@ export default function GuideWidget({
     }
   }
 
-  const openGuide = () => {
-    setIsOpen(true);
-    window.requestAnimationFrame(() => {
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const frame = window.requestAnimationFrame(() => {
       panelRef.current?.focus({ preventScroll: true });
     });
-  };
 
-  const closeGuide = (restoreFocus = true) => {
-    setIsOpen(false);
-    if (restoreFocus) {
-      window.requestAnimationFrame(() => launcherRef.current?.focus());
-    }
-  };
+    return () => window.cancelAnimationFrame(frame);
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setIsOpen(false);
-        launcherRef.current?.focus();
-      }
+      if (event.key === 'Escape') onOpenChange(false);
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen]);
+  }, [isOpen, onOpenChange]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -131,42 +90,9 @@ export default function GuideWidget({
       if (thinkingTimer.current !== null) {
         window.clearTimeout(thinkingTimer.current);
       }
-      for (const timer of Object.values(highlightTimers.current)) {
-        if (timer !== undefined) window.clearTimeout(timer);
-      }
     },
     [],
   );
-
-  const pulseHighlight = (highlight: GuideHighlight) => {
-    const element = document.getElementById(HIGHLIGHT_TARGETS[highlight]);
-    if (!element) return;
-
-    const previousTimer = highlightTimers.current[highlight];
-    if (previousTimer !== undefined) window.clearTimeout(previousTimer);
-
-    element.classList.remove('guide-highlight');
-    // Restart the CSS animation if the same target was just highlighted.
-    void element.offsetWidth;
-    element.classList.add('guide-highlight');
-
-    highlightTimers.current[highlight] = window.setTimeout(() => {
-      element.classList.remove('guide-highlight');
-      delete highlightTimers.current[highlight];
-    }, HIGHLIGHT_MS);
-  };
-
-  const runAction = (action: GuideAction) => {
-    if (action.type === 'step') {
-      if (action.direction === 'next') {
-        actionsRef.current.onNextLook();
-      } else {
-        actionsRef.current.onPreviousLook();
-      }
-      return;
-    }
-    actionsRef.current.onSelectLook(action.index);
-  };
 
   const sendMessage = (rawInput: string) => {
     const text = rawInput.trim();
@@ -184,11 +110,7 @@ export default function GuideWidget({
     }
 
     thinkingTimer.current = window.setTimeout(() => {
-      const context = contextRef.current;
-      const reply = getGuideReply(text, context);
-
-      if (reply.action) runAction(reply.action);
-      if (reply.highlight) pulseHighlight(reply.highlight);
+      const reply = getGuideReply(text);
 
       setMessages((previous) => [
         ...previous,
@@ -210,10 +132,11 @@ export default function GuideWidget({
     sendMessage(input);
   };
 
+  if (!isOpen) return null;
+
   return (
-    <div className="pointer-events-none absolute bottom-[54px] right-4 z-[70] flex flex-col items-end gap-3 sm:bottom-[148px] sm:right-10 sm:gap-4">
-      {isOpen ? (
-        <section
+    <div className="pointer-events-none fixed bottom-4 right-4 z-[80] sm:bottom-6 sm:right-6">
+      <section
           id={panelId}
           ref={panelRef}
           role="dialog"
@@ -265,7 +188,7 @@ export default function GuideWidget({
             </div>
             <button
               type="button"
-              onClick={() => closeGuide()}
+              onClick={() => onOpenChange(false)}
               aria-label="Close TOON site guide"
               className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border border-white/10 bg-white/[0.05] text-white/65 transition-colors duration-150 hover:bg-white/[0.12] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none"
             >
@@ -367,7 +290,7 @@ export default function GuideWidget({
                 maxLength={240}
                 autoComplete="off"
                 spellCheck={false}
-                placeholder="Ask about the 3D me…"
+                placeholder="Ask about the puzzles…"
                 className="min-w-0 flex-1 bg-transparent py-1.5 text-[13px] text-white placeholder:text-white/35 focus:outline-none disabled:opacity-50"
               />
               <button
@@ -387,57 +310,7 @@ export default function GuideWidget({
               TOON runs on this device and only knows this site.
             </p>
           </form>
-        </section>
-      ) : null}
-
-      <button
-        ref={launcherRef}
-        type="button"
-        onClick={() => (isOpen ? closeGuide(false) : openGuide())}
-        aria-expanded={isOpen}
-        aria-controls={isOpen ? panelId : undefined}
-        aria-haspopup="dialog"
-        aria-label={isOpen ? 'Close TOON, the AI site guide' : 'Open TOON, the AI site guide'}
-        className="guide-launcher pointer-events-auto flex h-11 cursor-pointer items-center gap-2.5 rounded-full border border-white/30 bg-[#111512]/90 py-1.5 pl-1.5 pr-4 text-white shadow-[0_14px_40px_rgba(0,0,0,0.22)] backdrop-blur-md transition-[transform,background-color] duration-200 ease-out hover:scale-[1.04] hover:bg-[#111512] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transform-none motion-reduce:transition-none"
-      >
-        <span className="relative">
-          <span
-            className="grid h-8 w-8 place-items-center rounded-full text-[#111511]"
-            style={{
-              backgroundColor: accent,
-              transition: 'background-color 650ms cubic-bezier(0.4, 0, 0.2, 1)',
-            }}
-          >
-            <Sparkles size={15} strokeWidth={2.2} aria-hidden="true" />
-          </span>
-          <span
-            aria-hidden="true"
-            className="guide-beacon absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full"
-            style={{ backgroundColor: accent }}
-          />
-        </span>
-        <span className="guide-launcher-full items-center gap-2">
-          <span
-            className="text-[10px] font-semibold uppercase leading-none"
-            style={{ letterSpacing: '0.18em' }}
-          >
-            Ask Toon
-          </span>
-          <span
-            className="rounded-full border border-white/15 px-1.5 py-0.5 text-[8px] font-semibold uppercase leading-none text-white/55"
-            style={{ letterSpacing: '0.14em' }}
-          >
-            AI
-          </span>
-        </span>
-        <span
-          className="guide-launcher-compact text-[10px] font-semibold uppercase leading-none"
-          style={{ letterSpacing: '0.16em' }}
-          aria-hidden="true"
-        >
-          AI
-        </span>
-      </button>
+      </section>
     </div>
   );
 }

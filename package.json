@@ -1,5 +1,5 @@
 {
-  "name": "toonhub-hero",
+  "name": "toonhub-chess",
   "private": true,
   "packageManager": "pnpm@11.28.5",
   "version": "0.0.0",
@@ -13,19 +13,20 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "chess.js": "1.4.0",
     "lucide-react": "^1.91.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "three": "^0.187.0"
+    "react-chessboard": "5.12.4",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.3.1",
     "tailwindcss": "^4.3.5",
     "typescript": "~5.9.3",
     "vite": "^8.4.2"
-  }
+  },
+  "description": "Aaron Li's TOONHUB chess puzzles — endless Lichess puzzles with five difficulty levels."
 }

@@ -1,5 +1,5 @@
-import ToonhubHero from './components/ToonhubHero';
+import ChessPage from './components/ChessPage';
 
 export default function App() {
-  return <ToonhubHero />;
+  return <ChessPage />;
 }
